@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import ProgressBar from '../components/ProgressBar';
 import BigButton from '../components/BigButton';
 import Icon from '../components/Icon';
+import FeedbackCard from '../components/FeedbackCard';
 
 export default function Progress({ progress, onResetProgress, onNavigate, lessons, t }) {
   const [confirmingReset, setConfirmingReset] = useState(false);
@@ -203,6 +204,8 @@ export default function Progress({ progress, onResetProgress, onNavigate, lesson
           </div>
         )}
       </section>
+
+      <FeedbackCard t={t} />
     </div>
   );
 }

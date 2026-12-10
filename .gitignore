@@ -2,3 +2,12 @@ node_modules/
 dist/
 .vercel
 .env*
+!.env.example
+!backend/.env.example
+
+backend/.venv/
+backend/venv/
+**/__pycache__/
+*.pyc
+backend/*.db
+backend/instance/

@@ -8,9 +8,24 @@ const Lesson = lazy(() => import('./pages/Lesson'));
 const Simulator = lazy(() => import('./pages/Simulator'));
 const Quiz = lazy(() => import('./pages/Quiz'));
 const Progress = lazy(() => import('./pages/Progress'));
+const Auth = lazy(() => import('./pages/Auth'));
+const Caregiver = lazy(() => import('./pages/Caregiver'));
+const Admin = lazy(() => import('./pages/Admin'));
 import { LANGUAGES, UI_TEXT } from './data/translations';
 import { getLessonMap, getLessons } from './data/lessons';
 import { getQuizzes } from './data/quizzes';
+import {
+  clearAuthSession,
+  fetchMe,
+  getStoredToken,
+  getStoredUser,
+  isApiConfigured,
+  postLessonRead,
+  postQuizScore,
+  postSimulatorDone,
+  putProgress,
+  saveAuthSession,
+} from './api';
 
 const PROGRESS_STORAGE_KEY = 'dlp_senior_progress_v1';
 const LANG_STORAGE_KEY = 'dlp_senior_lang_v1';
@@ -73,6 +88,7 @@ const TEXT_SIZES = [
 export default function App() {
   const [progress, setProgress] = useState(loadSavedProgress);
   const [lang, setLang] = useState(loadSavedLang);
+  const [user, setUser] = useState(getStoredUser);
   const [initialPhone] = useState(loadSavedPhone);
   const [phoneType, setPhoneType] = useState(initialPhone.phoneType);
   const [hasChosenPhone, setHasChosenPhone] = useState(initialPhone.hasChosen);
@@ -169,6 +185,11 @@ export default function App() {
         lessonsRead: [...prev.lessonsRead, lessonId],
       };
     });
+    if (user && isApiConfigured) {
+      postLessonRead(lessonId).catch(() => {
+        // Offline/API errors never block local progress
+      });
+    }
   };
 
   const handleCompleteSimulatorTask = (taskId) => {
@@ -179,6 +200,11 @@ export default function App() {
         simulatorDone: [...prev.simulatorDone, taskId],
       };
     });
+    if (user && isApiConfigured) {
+      postSimulatorDone(taskId).catch(() => {
+        // Offline/API errors never block local progress
+      });
+    }
   };
 
   const handleSaveQuizScore = (lessonId, score, total) => {
@@ -197,6 +223,63 @@ export default function App() {
         },
       };
     });
+    if (user && isApiConfigured) {
+      postQuizScore(lessonId, score, total).catch(() => {
+        // Offline/API errors never block local progress
+      });
+    }
+  };
+
+  useEffect(() => {
+    if (!isApiConfigured || !getStoredToken()) return;
+    let cancelled = false;
+    fetchMe()
+      .then((res) => {
+        if (cancelled || !res || !res.user) return null;
+        setUser(res.user);
+        saveAuthSession(null, res.user);
+        return putProgress(loadSavedProgress());
+      })
+      .then((merged) => {
+        if (!cancelled && merged && Array.isArray(merged.lessonsRead)) {
+          setProgress(merged);
+        }
+      })
+      .catch((err) => {
+        if (!cancelled && err && err.status === 401) {
+          clearAuthSession();
+          setUser(null);
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const handleAuthSuccess = async (token, nextUser) => {
+    saveAuthSession(token, nextUser);
+    setUser(nextUser);
+    try {
+      const merged = await putProgress(progress);
+      if (merged && Array.isArray(merged.lessonsRead)) {
+        setProgress(merged);
+      }
+    } catch {
+      // Keep local progress if merge fails
+    }
+    if (nextUser.role === 'caregiver') {
+      handleNavigate('caregiver');
+    } else if (nextUser.role === 'admin') {
+      handleNavigate('admin');
+    } else {
+      handleNavigate('home');
+    }
+  };
+
+  const handleSignOut = () => {
+    clearAuthSession();
+    setUser(null);
+    handleNavigate('home');
   };
 
   const handleResetProgress = () => {
@@ -235,7 +318,12 @@ export default function App() {
           </button>
 
           <nav className="main-nav" aria-label="Main navigation">
-            {NAV_IDS.map((navId) => {
+            {[
+              ...NAV_IDS,
+              ...(user && user.role === 'caregiver' ? ['caregiver'] : []),
+              ...(user && user.role === 'admin' ? ['admin'] : []),
+              'account',
+            ].map((navId) => {
               const isActive = activePage === navId;
               return (
                 <button
@@ -399,6 +487,34 @@ export default function App() {
               onResetProgress={handleResetProgress}
               onNavigate={handleNavigate}
               lessons={lessons}
+              t={t}
+            />
+          )}
+
+          {activePage === 'account' && (
+            <Auth
+              user={user}
+              lang={lang}
+              onAuthSuccess={handleAuthSuccess}
+              onSignOut={handleSignOut}
+              onNavigate={handleNavigate}
+              t={t}
+            />
+          )}
+
+          {activePage === 'caregiver' && (
+            <Caregiver
+              user={user}
+              lessons={lessons}
+              onNavigate={handleNavigate}
+              t={t}
+            />
+          )}
+
+          {activePage === 'admin' && (
+            <Admin
+              user={user}
+              onNavigate={handleNavigate}
               t={t}
             />
           )}
