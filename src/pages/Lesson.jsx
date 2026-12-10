@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import BigButton from '../components/BigButton';
 import ReadAloud from '../components/ReadAloud';
+import StepAudioButton from '../components/StepAudioButton';
 import Icon from '../components/Icon';
 import SignatureUnderline from '../components/SignatureUnderline';
 
@@ -18,6 +19,18 @@ export default function Lesson({
   const lp = t.lessonPage;
   const lesson = lessonMap[activeTopicId] || lessons[0];
   const isCompleted = lessonsRead.includes(lesson.id);
+  const [openHelpSteps, setOpenHelpSteps] = useState({});
+
+  useEffect(() => {
+    setOpenHelpSteps({});
+  }, [lesson.id]);
+
+  const toggleStepHelp = (stepNum) => {
+    setOpenHelpSteps((prev) => ({
+      ...prev,
+      [stepNum]: !prev[stepNum],
+    }));
+  };
 
   return (
     <div className="page-stack">
@@ -74,21 +87,87 @@ export default function Lesson({
         </p>
       </aside>
 
+      {lesson.id === 'linkclicked' && (
+        <section className="recovery-help-card" aria-label={t.recovery.bannerTitle}>
+          <div className="recovery-help-card__copy">
+            <h2 className="section-title">{t.recovery.bannerTitle}</h2>
+            <p className="section-subtitle">{t.recovery.bannerSubtitle}</p>
+          </div>
+          <div className="recovery-help-actions">
+            <a href="tel:1930" className="big-btn big-btn--danger big-btn--hero">
+              <Icon name="phone" size={18} />
+              <span>{t.recovery.call1930}</span>
+            </a>
+            <a
+              href="https://cybercrime.gov.in"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="big-btn big-btn--outline big-btn--hero"
+            >
+              <Icon name="globe" size={18} />
+              <span>{t.recovery.visitCybercrime}</span>
+            </a>
+          </div>
+        </section>
+      )}
+
       <section aria-labelledby="steps-heading">
         <h2 id="steps-heading" className="section-title">
           {lp.stepsTitle}
         </h2>
         <div className="steps-grid">
-          {lesson.steps.map((step) => (
-            <article key={step.stepNumber} className="step-card">
-              <div className="step-card__code mono">
-                {step.code}
-              </div>
-              <h3 className="step-card__title">{step.title}</h3>
-              <p className="step-card__desc">{step.description}</p>
-              <div className="step-card__tip">{step.tip}</div>
-            </article>
-          ))}
+          {lesson.steps.map((step) => {
+            const isHelpOpen = Boolean(openHelpSteps[step.stepNumber]);
+            const stepIcon = step.iconName || lesson.iconName;
+            const stepSpeechText = `${step.title}. ${step.description} ${step.tip}`;
+            return (
+              <article key={step.stepNumber} className="step-card">
+                <div className="step-card__head">
+                  <div className="step-card__code mono">{step.code}</div>
+                  {stepIcon && (
+                    <span className="step-card__icon" aria-hidden="true">
+                      <Icon name={stepIcon} size={20} />
+                    </span>
+                  )}
+                </div>
+                <h3 className="step-card__title">{step.title}</h3>
+                <p className="step-card__desc">{step.description}</p>
+                <div className="step-card__tip">{step.tip}</div>
+
+                <div className="step-card__actions">
+                  <StepAudioButton
+                    lessonId={lesson.id}
+                    stepNumber={step.stepNumber}
+                    lang={lang}
+                    text={stepSpeechText}
+                    listenLabel={lp.listenStep}
+                    stopLabel={lp.stopStep}
+                  />
+
+                  <button
+                    type="button"
+                    className={`step-help-btn ${isHelpOpen ? 'is-open' : ''}`}
+                    onClick={() => toggleStepHelp(step.stepNumber)}
+                    aria-expanded={isHelpOpen}
+                  >
+                    <Icon name="help-circle" size={16} />
+                    <span>{isHelpOpen ? lp.hideHelpBtn : lp.looksDifferentBtn}</span>
+                  </button>
+                </div>
+
+                {isHelpOpen && (
+                  <div className="step-help-panel" role="region" aria-label={lp.differentHelpTitle}>
+                    <div className="step-help-panel__title">{lp.differentHelpTitle}</div>
+                    <ul className="step-help-panel__list">
+                      {lp.differentHelpTips.map((tipItem) => (
+                        <li key={tipItem}>{tipItem}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </article>
+            );
+          })}
         </div>
       </section>
 

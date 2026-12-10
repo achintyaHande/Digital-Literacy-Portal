@@ -14,9 +14,12 @@ export default function Simulator({
   lessons,
   lessonMap,
   lang,
+  phoneType = 'unsure',
+  onSelectPhone,
   t,
 }) {
   const sp = t.simulatorPage;
+  const pk = t.phonePicker;
   const activeLesson = lessonMap[activeMode];
 
   const simTabs = [
@@ -90,6 +93,30 @@ export default function Simulator({
             )}
           </div>
 
+          {activeMode === 'linkclicked' && (
+            <div className="recovery-help-card" aria-label={t.recovery.bannerTitle}>
+              <div className="recovery-help-card__copy">
+                <h3 className="sim-checklist-title">{t.recovery.bannerTitle}</h3>
+                <p className="section-subtitle">{t.recovery.bannerSubtitle}</p>
+              </div>
+              <div className="recovery-help-actions">
+                <a href="tel:1930" className="big-btn big-btn--danger">
+                  <Icon name="phone" size={18} />
+                  <span>{t.recovery.call1930}</span>
+                </a>
+                <a
+                  href="https://cybercrime.gov.in"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="big-btn big-btn--outline"
+                >
+                  <Icon name="globe" size={18} />
+                  <span>{t.recovery.visitCybercrime}</span>
+                </a>
+              </div>
+            </div>
+          )}
+
           <ReadAloud
             text={`${guideTitle}. ${guideInstruction}`}
             title={sp.listenTask}
@@ -143,11 +170,32 @@ export default function Simulator({
         </div>
 
         <div className="simulator-phone-col">
+          <div className="sim-platform-bar" role="group" aria-label={pk.changeLabel}>
+            {[
+              { id: 'android', label: pk.android },
+              { id: 'ios', label: pk.ios },
+            ].map((plat) => {
+              const active = (phoneType === 'ios' ? 'ios' : 'android') === plat.id;
+              return (
+                <button
+                  key={plat.id}
+                  type="button"
+                  className={`sim-platform-chip ${active ? 'is-active' : ''}`}
+                  onClick={() => onSelectPhone?.(plat.id)}
+                  aria-pressed={active}
+                >
+                  {plat.label}
+                </button>
+              );
+            })}
+          </div>
+
           <PhoneFrame
             activeMode={activeMode}
             onSelectMode={onSelectMode}
             onCompleteTask={onCompleteTask}
             completedSimTasks={completedSimTasks}
+            platform={phoneType}
             t={t}
           />
         </div>

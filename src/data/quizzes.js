@@ -1,4 +1,4 @@
-import { QUIZZES_LOCALIZED } from './quizzesLocalized';
+import { QUIZZES_LOCALIZED } from './quizzesLocalized.js';
 
 export const QUIZZES = {
   calling: {
@@ -446,6 +446,77 @@ export const QUIZZES = {
         correctIndex: 0,
         explanation:
           'Tapping Emergency on the lock screen shows Medical ID so responders can read critical health details right away.',
+      },
+    ],
+  },
+  linkclicked: {
+    lessonId: 'linkclicked',
+    title: 'After-click scam recovery quiz',
+    questions: [
+      {
+        id: 'lc-q1',
+        question: 'You accidentally tapped a suspicious link and a form opened asking for details. What should you do first?',
+        options: [
+          'Fill in your name only',
+          'Close the page immediately and enter nothing more',
+          'Forward the link to friends to check',
+          'Pay ₹10 to cancel it',
+        ],
+        correctIndex: 1,
+        explanation:
+          'Closing the page right away without typing anything prevents scammers from collecting your details.',
+      },
+      {
+        id: 'lc-q2',
+        question: 'If you already entered bank details, UPI PIN, or an OTP on a fake page, what should you do immediately?',
+        options: [
+          'Wait three days to see what happens',
+          'Call your bank official helpline immediately to block your card or UPI',
+          'Uninstall WhatsApp',
+          'Turn off phone brightness',
+        ],
+        correctIndex: 1,
+        explanation:
+          'Calling your bank right away lets them freeze your card, UPI, or account before more money moves.',
+      },
+      {
+        id: 'lc-q3',
+        question: 'Where should you report online financial fraud in India as fast as possible?',
+        options: [
+          'Helpline 1930 or cybercrime.gov.in',
+          'A random comment section online',
+          'Any number that texts you offering help',
+          'Wait until next month',
+        ],
+        correctIndex: 0,
+        explanation:
+          'Calling 1930 or filing on cybercrime.gov.in quickly helps authorities freeze the fraudulent transaction.',
+      },
+      {
+        id: 'lc-q4',
+        question: 'If the suspicious link installed an unknown app on your phone, what is the safest next step?',
+        options: [
+          'Leave the app installed',
+          'Uninstall the unknown app and change passwords from another trusted device',
+          'Share your OTP with the app',
+          'Use the same password everywhere',
+        ],
+        correctIndex: 1,
+        explanation:
+          'Uninstalling the unknown app and changing passwords from a separate clean device locks out attackers.',
+      },
+      {
+        id: 'lc-q5',
+        question: 'Someone messages you offering to recover your stolen money if you pay a ₹2,000 fee. How should you respond?',
+        options: [
+          'Pay the ₹2,000 fee quickly',
+          'Share your bank login with them',
+          'Never pay—this is a second scam targeting victims',
+          'Send a gift card',
+        ],
+        correctIndex: 2,
+        explanation:
+          'Genuine banks and government cyber helplines never ask for a recovery fee. Anyone asking for money to recover money is a scammer.',
       },
     ],
   },

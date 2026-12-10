@@ -1,12 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import BigButton from './BigButton';
 import Icon from './Icon';
-
-const SPEECH_LANG_MAP = {
-  en: 'en-IN',
-  kn: 'kn-IN',
-  hi: 'hi-IN',
-};
+import { SPEECH_LANG_MAP, pickBestVoice } from '../utils/speech';
 
 export default function ReadAloud({ text, title, lang = 'en', t }) {
   const r = t.readAloud;
@@ -19,11 +14,44 @@ export default function ReadAloud({ text, title, lang = 'en', t }) {
 
   const [status, setStatus] = useState('idle');
   const [rate, setRate] = useState(0.85);
+  const [voices, setVoices] = useState([]);
   const [errorMsg, setErrorMsg] = useState('');
+  const [voiceNotice, setVoiceNotice] = useState('');
 
+  // Load browser voices asynchronously; Chrome/Android and Safari populate them via voiceschanged
+  useEffect(() => {
+    if (!isSupported) return undefined;
+
+    const synth = window.speechSynthesis;
+    const syncVoices = () => {
+      const list = synth.getVoices();
+      if (list && list.length > 0) {
+        setVoices(list);
+      }
+    };
+
+    syncVoices();
+    if (typeof synth.addEventListener === 'function') {
+      synth.addEventListener('voiceschanged', syncVoices);
+    }
+    const prevHandler = synth.onvoiceschanged;
+    synth.onvoiceschanged = syncVoices;
+
+    return () => {
+      if (typeof synth.removeEventListener === 'function') {
+        synth.removeEventListener('voiceschanged', syncVoices);
+      }
+      if (synth.onvoiceschanged === syncVoices) {
+        synth.onvoiceschanged = prevHandler || null;
+      }
+    };
+  }, [isSupported]);
+
+  // Cancel speech on text/language change; never auto-start because iOS Safari blocks speech without a tap
   useEffect(() => {
     setStatus('idle');
     setErrorMsg('');
+    setVoiceNotice('');
     if (isSupported) {
       window.speechSynthesis.cancel();
     }
@@ -37,10 +65,25 @@ export default function ReadAloud({ text, title, lang = 'en', t }) {
   const startSpeaking = (speechRate = rate) => {
     if (!isSupported || !text) return;
     setErrorMsg('');
-    window.speechSynthesis.cancel();
+    setVoiceNotice('');
+
+    const synth = window.speechSynthesis;
+    synth.cancel();
+
+    const availableVoices = voices.length > 0 ? voices : synth.getVoices();
+    const matchedVoice = pickBestVoice(availableVoices, lang);
+    const targetLocale = SPEECH_LANG_MAP[lang] || 'en-IN';
 
     const utterance = new window.SpeechSynthesisUtterance(text);
-    utterance.lang = SPEECH_LANG_MAP[lang] || 'en-IN';
+    if (matchedVoice) {
+      utterance.voice = matchedVoice;
+      utterance.lang = matchedVoice.lang;
+    } else {
+      utterance.lang = targetLocale;
+      // Show a visible, calm fallback notice when no matching voice is installed
+      setVoiceNotice(r.noMatchingVoice);
+    }
+
     utterance.rate = speechRate;
     utterance.pitch = 1;
 
@@ -56,7 +99,7 @@ export default function ReadAloud({ text, title, lang = 'en', t }) {
     };
 
     try {
-      window.speechSynthesis.speak(utterance);
+      synth.speak(utterance);
       setStatus('speaking');
     } catch {
       setErrorMsg(r.playbackError);
@@ -111,6 +154,11 @@ export default function ReadAloud({ text, title, lang = 'en', t }) {
                   ? r.paused
                   : r.idle}
           </p>
+          {voiceNotice && (
+            <p className="read-aloud-bar__notice" role="status">
+              {voiceNotice}
+            </p>
+          )}
           {errorMsg && (
             <p className="read-aloud-bar__error" role="status">
               {errorMsg}

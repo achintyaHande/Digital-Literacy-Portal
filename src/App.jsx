@@ -1,16 +1,21 @@
-import React, { useEffect, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useState } from 'react';
 import Home from './pages/Home';
-import Lesson from './pages/Lesson';
-import Simulator from './pages/Simulator';
-import Quiz from './pages/Quiz';
-import Progress from './pages/Progress';
 import Icon from './components/Icon';
+import PhoneTypePicker from './components/PhoneTypePicker';
+
+// Lazy-load secondary pages so initial rural mobile load stays light
+const Lesson = lazy(() => import('./pages/Lesson'));
+const Simulator = lazy(() => import('./pages/Simulator'));
+const Quiz = lazy(() => import('./pages/Quiz'));
+const Progress = lazy(() => import('./pages/Progress'));
 import { LANGUAGES, UI_TEXT } from './data/translations';
 import { getLessonMap, getLessons } from './data/lessons';
 import { getQuizzes } from './data/quizzes';
 
 const PROGRESS_STORAGE_KEY = 'dlp_senior_progress_v1';
 const LANG_STORAGE_KEY = 'dlp_senior_lang_v1';
+const PHONE_STORAGE_KEY = 'dlp_senior_phone_v1';
+const VALID_PHONES = new Set(['android', 'ios', 'unsure']);
 
 const DEFAULT_PROGRESS = {
   lessonsRead: [],
@@ -45,6 +50,18 @@ function loadSavedLang() {
   }
 }
 
+function loadSavedPhone() {
+  try {
+    const saved = window.localStorage.getItem(PHONE_STORAGE_KEY);
+    if (saved && VALID_PHONES.has(saved)) {
+      return { phoneType: saved, hasChosen: true };
+    }
+  } catch {
+    // Ignore storage read errors
+  }
+  return { phoneType: 'unsure', hasChosen: false };
+}
+
 const NAV_IDS = ['home', 'lesson', 'simulator', 'quiz', 'progress'];
 
 const TEXT_SIZES = [
@@ -56,15 +73,34 @@ const TEXT_SIZES = [
 export default function App() {
   const [progress, setProgress] = useState(loadSavedProgress);
   const [lang, setLang] = useState(loadSavedLang);
+  const [initialPhone] = useState(loadSavedPhone);
+  const [phoneType, setPhoneType] = useState(initialPhone.phoneType);
+  const [hasChosenPhone, setHasChosenPhone] = useState(initialPhone.hasChosen);
+  const [showHeaderPicker, setShowHeaderPicker] = useState(false);
+
   const [activePage, setActivePage] = useState('home');
   const [activeTopicId, setActiveTopicId] = useState('calling');
   const [simMode, setSimMode] = useState('home');
   const [textSizePx, setTextSizePx] = useState(18);
   const [highContrast, setHighContrast] = useState(false);
+  const [isOnline, setIsOnline] = useState(() =>
+    typeof navigator !== 'undefined' ? navigator.onLine : true
+  );
+
+  useEffect(() => {
+    const goOnline = () => setIsOnline(true);
+    const goOffline = () => setIsOnline(false);
+    window.addEventListener('online', goOnline);
+    window.addEventListener('offline', goOffline);
+    return () => {
+      window.removeEventListener('online', goOnline);
+      window.removeEventListener('offline', goOffline);
+    };
+  }, []);
 
   const t = UI_TEXT[lang] || UI_TEXT.en;
-  const lessons = getLessons(lang);
-  const lessonMap = getLessonMap(lang);
+  const lessons = getLessons(lang, phoneType);
+  const lessonMap = getLessonMap(lang, phoneType);
   const quizzes = getQuizzes(lang);
 
   useEffect(() => {
@@ -95,6 +131,18 @@ export default function App() {
       document.documentElement.removeAttribute('data-theme');
     }
   }, [highContrast]);
+
+  const handleSelectPhone = (nextType) => {
+    if (!VALID_PHONES.has(nextType)) return;
+    setPhoneType(nextType);
+    setHasChosenPhone(true);
+    setShowHeaderPicker(false);
+    try {
+      window.localStorage.setItem(PHONE_STORAGE_KEY, nextType);
+    } catch {
+      // Ignore
+    }
+  };
 
   const handleNavigate = (page, topicId) => {
     setActivePage(page);
@@ -160,6 +208,13 @@ export default function App() {
     }
   };
 
+  const activePhoneLabel =
+    phoneType === 'ios'
+      ? t.phonePicker.ios
+      : phoneType === 'android'
+        ? t.phonePicker.android
+        : t.phonePicker.unsure;
+
   return (
     <div className="app-shell">
       <a href="#main-content" className="skip-link">
@@ -197,6 +252,19 @@ export default function App() {
           </nav>
 
           <div className="header-controls" role="region" aria-label="Display settings">
+            <button
+              type="button"
+              className={`contrast-btn ${showHeaderPicker ? 'is-active' : ''}`}
+              onClick={() => setShowHeaderPicker((prev) => !prev)}
+              aria-expanded={showHeaderPicker}
+              aria-label={`${t.phonePicker.changeLabel}: ${activePhoneLabel}`}
+            >
+              <Icon name="smartphone" size={16} />
+              <span>
+                {t.phonePicker.headerPrefix}: {activePhoneLabel}
+              </span>
+            </button>
+
             <div className="size-switcher" role="group" aria-label={t.header.textSizeGroupLabel}>
               {TEXT_SIZES.map((sz) => (
                 <button
@@ -243,73 +311,98 @@ export default function App() {
       </header>
 
       <main id="main-content" className="container main-content">
+        {!isOnline && (
+          <div className="offline-banner" role="status" aria-live="polite">
+            <Icon name="wifi" size={18} />
+            <span>{t.offline.banner}</span>
+          </div>
+        )}
+
+        {/* Prompt on first load, or whenever user clicks the header phone-type toggle */}
+        {(!hasChosenPhone || showHeaderPicker) && (
+          <div className="first-load-picker-wrap">
+            <PhoneTypePicker
+              phoneType={phoneType}
+              onSelectPhone={handleSelectPhone}
+              t={t}
+              variant="banner"
+            />
+          </div>
+        )}
+
         {activePage === 'home' && (
           <Home
             progress={progress}
             onNavigate={handleNavigate}
             lessons={lessons}
             lang={lang}
+            phoneType={phoneType}
+            onSelectPhone={handleSelectPhone}
             t={t}
           />
         )}
 
-        {activePage === 'lesson' && (
-          <Lesson
-            activeTopicId={activeTopicId}
-            onSelectTopic={(id) => setActiveTopicId(id)}
-            lessonsRead={progress.lessonsRead}
-            onMarkLessonRead={handleMarkLessonRead}
-            onNavigate={handleNavigate}
-            lessons={lessons}
-            lessonMap={lessonMap}
-            lang={lang}
-            t={t}
-          />
-        )}
+        <Suspense fallback={<div className="page-loading">{t.offline.loadingPage}</div>}>
+          {activePage === 'lesson' && (
+            <Lesson
+              activeTopicId={activeTopicId}
+              onSelectTopic={(id) => setActiveTopicId(id)}
+              lessonsRead={progress.lessonsRead}
+              onMarkLessonRead={handleMarkLessonRead}
+              onNavigate={handleNavigate}
+              lessons={lessons}
+              lessonMap={lessonMap}
+              lang={lang}
+              t={t}
+            />
+          )}
 
-        {activePage === 'simulator' && (
-          <Simulator
-            activeMode={simMode}
-            onSelectMode={(mode) => {
-              setSimMode(mode);
-              if (mode !== 'home') {
-                setActiveTopicId(mode);
-              }
-            }}
-            completedSimTasks={progress.simulatorDone}
-            onCompleteTask={handleCompleteSimulatorTask}
-            onNavigate={handleNavigate}
-            lessons={lessons}
-            lessonMap={lessonMap}
-            lang={lang}
-            t={t}
-          />
-        )}
+          {activePage === 'simulator' && (
+            <Simulator
+              activeMode={simMode}
+              onSelectMode={(mode) => {
+                setSimMode(mode);
+                if (mode !== 'home') {
+                  setActiveTopicId(mode);
+                }
+              }}
+              completedSimTasks={progress.simulatorDone}
+              onCompleteTask={handleCompleteSimulatorTask}
+              onNavigate={handleNavigate}
+              lessons={lessons}
+              lessonMap={lessonMap}
+              lang={lang}
+              phoneType={phoneType}
+              onSelectPhone={handleSelectPhone}
+              t={t}
+            />
+          )}
 
-        {activePage === 'quiz' && (
-          <Quiz
-            activeTopicId={activeTopicId}
-            onSelectTopic={(id) => setActiveTopicId(id)}
-            quizScores={progress.quizScores}
-            onSaveQuizScore={handleSaveQuizScore}
-            onNavigate={handleNavigate}
-            lessons={lessons}
-            lessonMap={lessonMap}
-            quizzes={quizzes}
-            lang={lang}
-            t={t}
-          />
-        )}
+          {activePage === 'quiz' && (
+            <Quiz
+              activeTopicId={activeTopicId}
+              onSelectTopic={(id) => setActiveTopicId(id)}
+              quizScores={progress.quizScores}
+              onSaveQuizScore={handleSaveQuizScore}
+              onNavigate={handleNavigate}
+              lessons={lessons}
+              lessonMap={lessonMap}
+              quizzes={quizzes}
+              lang={lang}
+              t={t}
+            />
+          )}
 
-        {activePage === 'progress' && (
-          <Progress
-            progress={progress}
-            onResetProgress={handleResetProgress}
-            onNavigate={handleNavigate}
-            lessons={lessons}
-            t={t}
-          />
-        )}
+          {activePage === 'progress' && (
+            <Progress
+              progress={progress}
+              onResetProgress={handleResetProgress}
+              onNavigate={handleNavigate}
+              lessons={lessons}
+              t={t}
+            />
+          )}
+        </Suspense>
       </main>
 
       <footer className="site-footer">

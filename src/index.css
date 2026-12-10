@@ -109,6 +109,12 @@ body {
   outline-offset: 2px;
 }
 
+/* Remove 300ms mobile tap delay on buttons and links */
+button,
+a {
+  touch-action: manipulation;
+}
+
 .mono {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
@@ -155,10 +161,15 @@ body {
   max-width: 1240px;
   margin: 0 auto;
   padding: 0 24px;
+  /* Respect iPhone/Android notch and rounded corners in landscape */
+  padding-left: max(20px, env(safe-area-inset-left));
+  padding-right: max(20px, env(safe-area-inset-right));
 }
 
 .app-shell {
+  /* 100vh fallback followed by 100dvh so iOS Safari toolbar does not cut off bottom content */
   min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
 }
@@ -169,6 +180,7 @@ body {
 .site-header {
   background: var(--bg-page);
   border-bottom: 1px solid var(--hairline);
+  padding-top: env(safe-area-inset-top);
 }
 
 .site-header__inner {
@@ -183,6 +195,7 @@ body {
 }
 
 .brand-btn {
+  min-height: 48px;
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -225,8 +238,8 @@ body {
 }
 
 .nav-tab {
-  min-height: 36px;
-  padding: 6px 12px;
+  min-height: 48px;
+  padding: 8px 14px;
   border-radius: var(--radius-sm);
   border: 1px solid transparent;
   background: transparent;
@@ -270,8 +283,9 @@ body {
 }
 
 .size-chip {
-  min-height: 32px;
-  padding: 4px 8px;
+  min-height: 48px;
+  min-width: 48px;
+  padding: 6px 10px;
   border-radius: var(--radius-xs);
   border: none;
   background: transparent;
@@ -293,8 +307,8 @@ body {
 }
 
 .contrast-btn {
-  min-height: 36px;
-  padding: 6px 12px;
+  min-height: 48px;
+  padding: 8px 14px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--hairline-strong);
   background: var(--bg-surface);
@@ -388,12 +402,13 @@ body {
    Buttons
    ========================================================================== */
 .big-btn {
-  min-height: 44px;
-  padding: 8px 16px;
+  min-height: 48px;
+  padding: 10px 16px;
   border-radius: var(--radius-sm);
   font-family: var(--font-sans);
   font-size: 0.88rem;
   font-weight: 500;
+  text-decoration: none;
   cursor: pointer;
   border: 1px solid transparent;
   display: inline-flex;
@@ -714,6 +729,12 @@ body {
   color: var(--text-secondary);
 }
 
+.read-aloud-bar__notice {
+  margin: 4px 0 0;
+  font-size: 0.78rem;
+  color: var(--accent-ink);
+}
+
 .read-aloud-bar__error {
   margin: 4px 0 0;
   font-size: 0.78rem;
@@ -728,7 +749,7 @@ body {
 }
 
 .speed-toggle-btn {
-  min-height: 44px;
+  min-height: 48px;
   padding: 8px 12px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--hairline-strong);
@@ -957,7 +978,7 @@ body {
 }
 
 .topic-tab {
-  min-height: 44px;
+  min-height: 48px;
   padding: 8px 14px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--hairline-strong);
@@ -1043,10 +1064,30 @@ body {
   gap: 8px;
 }
 
+.step-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
 .step-card__code {
   font-size: 0.76rem;
   color: var(--accent-ink);
   font-weight: 500;
+}
+
+.step-card__icon {
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--hairline);
+  background: var(--bg-canvas);
+  color: var(--accent-ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
 }
 
 .step-card__title {
@@ -1068,6 +1109,185 @@ body {
   border-top: 1px solid var(--hairline);
   font-size: 0.82rem;
   color: var(--text-muted);
+}
+
+.step-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.step-audio-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 48px;
+  padding: 8px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--hairline);
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+  font-size: 0.86rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.step-audio-btn.is-playing {
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+.offline-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  margin-bottom: 18px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--hairline);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-size: 0.92rem;
+}
+
+.page-loading {
+  padding: 36px 20px;
+  text-align: center;
+  color: var(--text-secondary);
+  font-size: 1rem;
+}
+
+/* "My screen looks different" step help */
+.step-help-btn {
+  min-height: 48px;
+  padding: 8px 12px;
+  margin-top: 8px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--hairline-strong);
+  background: var(--bg-page);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 0.84rem;
+  font-weight: 500;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out);
+}
+
+.step-help-btn:hover {
+  background: var(--bg-raised);
+}
+
+.step-help-btn.is-open {
+  background: var(--bg-raised);
+  border-color: var(--accent);
+}
+
+.step-help-panel {
+  margin-top: 8px;
+  padding: 12px 16px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-raised);
+  border: 1px solid var(--hairline);
+  border-left: 3px solid var(--signature-stroke);
+}
+
+.step-help-panel__title {
+  font-size: 0.84rem;
+  font-weight: 500;
+  color: var(--text-primary);
+  margin-bottom: 8px;
+}
+
+.step-help-panel__list {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+}
+
+/* Phone Type Picker (first-load banner + inline home switcher) */
+.first-load-picker-wrap {
+  margin-bottom: 24px;
+}
+
+.phone-picker {
+  background: var(--bg-surface);
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--radius-md);
+  padding: 20px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.phone-picker--banner {
+  border-left: 4px solid var(--accent);
+}
+
+.phone-picker__title {
+  margin: 0 0 4px;
+  font-family: var(--font-serif);
+  font-size: 1.3rem;
+  font-weight: 400;
+}
+
+.phone-picker__subtitle {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+}
+
+.phone-picker__options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 12px;
+}
+
+.phone-picker-btn {
+  min-height: 60px;
+  padding: 12px 16px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--hairline-strong);
+  background: var(--bg-page);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out);
+}
+
+.phone-picker-btn:hover {
+  background: var(--bg-raised);
+}
+
+.phone-picker-btn.is-active {
+  background: var(--accent);
+  color: var(--accent-text);
+  border-color: var(--accent);
+}
+
+.phone-picker-btn__top {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.94rem;
+  font-weight: 500;
+}
+
+.phone-picker-btn__hint {
+  font-size: 0.76rem;
+  opacity: 0.85;
 }
 
 .lesson-footer-actions {
@@ -1128,7 +1348,7 @@ body {
 
 .sim-checklist-btn {
   width: 100%;
-  min-height: 44px;
+  min-height: 48px;
   padding: 8px 12px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--hairline);
@@ -1172,7 +1392,38 @@ body {
 /* Physical Handset Bezel */
 .simulator-phone-col {
   display: flex;
-  justify-content: center;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.sim-platform-bar {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-raised);
+  border: 1px solid var(--hairline);
+}
+
+.sim-platform-chip {
+  min-height: 48px;
+  min-width: 96px;
+  padding: 8px 14px;
+  border-radius: var(--radius-xs);
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: var(--font-sans);
+  font-size: 0.84rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.sim-platform-chip.is-active {
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-sm);
 }
 
 .phone-bezel {
@@ -1183,6 +1434,60 @@ body {
   border-radius: 28px;
   padding: 12px;
   box-shadow: var(--shadow-md);
+}
+
+.phone-bezel--ios {
+  border-radius: 36px;
+  border-color: #52525b;
+}
+
+.phone-island {
+  width: 84px;
+  height: 18px;
+  border-radius: 999px;
+  background: #09090b;
+  border: 1px solid #3f3f46;
+}
+
+.phone-android-search {
+  min-height: 48px;
+  width: 100%;
+  margin-bottom: 8px;
+  padding: 8px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--hairline-strong);
+  background: var(--bg-page);
+  color: var(--text-secondary);
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.phone-tile--ios {
+  border-radius: 14px;
+}
+
+.phone-settings-search {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-raised);
+  border: 1px solid var(--hairline);
+}
+
+.phone-settings-search__hint {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+}
+
+.phone-settings--ios .phone-settings-group,
+.phone-settings--ios .phone-settings-box {
+  border-radius: var(--radius-md);
 }
 
 .phone-speaker-notch {
@@ -1341,7 +1646,7 @@ body {
 }
 
 .phone-contact-chip {
-  min-height: 44px;
+  min-height: 48px;
   padding: 6px 10px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--hairline-strong);
@@ -1403,7 +1708,7 @@ body {
 }
 
 .phone-key {
-  min-height: 44px;
+  min-height: 48px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--hairline-strong);
   background: var(--bg-page);
@@ -1421,7 +1726,7 @@ body {
 }
 
 .phone-keypad--compact .phone-key {
-  min-height: 40px;
+  min-height: 48px;
   font-size: 0.88rem;
 }
 
@@ -1432,13 +1737,14 @@ body {
 }
 
 .phone-action-btn {
-  min-height: 44px;
+  min-height: 48px;
   padding: 8px 12px;
   border-radius: var(--radius-sm);
   border: 1px solid transparent;
   font-family: var(--font-sans);
   font-size: 0.84rem;
   font-weight: 500;
+  text-decoration: none;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
@@ -1539,7 +1845,7 @@ body {
 }
 
 .phone-call-toggle {
-  min-height: 44px;
+  min-height: 48px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--hairline-strong);
   background: var(--bg-page);
@@ -1638,8 +1944,8 @@ body {
 }
 
 .phone-reply-chip {
-  min-height: 36px;
-  padding: 6px 10px;
+  min-height: 48px;
+  padding: 8px 12px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--hairline-strong);
   background: var(--bg-page);
@@ -1661,7 +1967,7 @@ body {
 
 .phone-chat-input {
   flex: 1;
-  min-height: 44px;
+  min-height: 48px;
   padding: 6px 10px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--hairline-strong);
@@ -1672,8 +1978,8 @@ body {
 }
 
 .phone-send-btn {
-  min-height: 44px;
-  min-width: 44px;
+  min-height: 48px;
+  min-width: 48px;
   padding: 0 12px;
   border-radius: var(--radius-sm);
   border: none;
@@ -1739,7 +2045,7 @@ body {
 }
 
 .phone-amount-input {
-  min-height: 44px;
+  min-height: 48px;
   padding: 8px 12px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--hairline-strong);
@@ -1949,9 +2255,9 @@ body {
 }
 
 .phone-switch {
-  min-height: 32px;
-  min-width: 52px;
-  padding: 4px 8px;
+  min-height: 48px;
+  min-width: 60px;
+  padding: 6px 12px;
   border-radius: 999px;
   border: 1px solid var(--hairline-strong);
   background: var(--bg-raised);
@@ -2143,7 +2449,7 @@ body {
 }
 
 .phone-med-tab {
-  min-height: 36px;
+  min-height: 48px;
   border: none;
   border-radius: var(--radius-xs);
   background: transparent;
@@ -2179,8 +2485,9 @@ body {
 }
 
 .phone-blood-chip {
-  min-height: 32px;
-  padding: 4px 10px;
+  min-height: 48px;
+  min-width: 48px;
+  padding: 6px 12px;
   border-radius: var(--radius-xs);
   border: 1px solid var(--hairline-strong);
   background: var(--bg-page);
@@ -2281,16 +2588,120 @@ body {
   padding: 6px 8px;
 }
 
+/* Recovery Helpline Card & Simulator Scenario */
+.recovery-help-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--negative-border);
+  border-left: 4px solid var(--negative);
+  border-radius: var(--radius-md);
+  padding: 20px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.recovery-help-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.phone-recovery,
+.phone-recovery-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.phone-recovery-btn {
+  min-height: 48px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--hairline-strong);
+  background: var(--bg-page);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: background-color 150ms var(--ease-out);
+}
+
+.phone-recovery-btn:hover {
+  background: var(--bg-raised);
+}
+
+.phone-recovery-plan {
+  background: var(--bg-page);
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--radius-md);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.phone-recovery-plan__title {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.phone-recovery-plan__summary {
+  font-size: 0.76rem;
+  color: var(--accent-ink);
+}
+
+.phone-recovery-plan__list {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.76rem;
+  color: var(--text-secondary);
+}
+
 /* Phone Bottom Navigation */
 .phone-navbar {
   background: #18181b;
   padding: 8px 12px;
   display: flex;
+  flex-direction: column;
   gap: 8px;
 }
 
+.phone-navbar__row {
+  display: flex;
+  gap: 8px;
+}
+
+.phone-navbar--ios {
+  background: var(--bg-raised);
+  border-top: 1px solid var(--hairline);
+}
+
+.phone-navbar--ios .phone-nav-btn {
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  border-color: var(--hairline-strong);
+}
+
+.phone-home-indicator {
+  width: 108px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--text-muted);
+  margin: 0 auto;
+  opacity: 0.6;
+}
+
 .phone-nav-btn {
-  min-height: 36px;
+  min-height: 48px;
   flex: 1;
   border-radius: var(--radius-xs);
   border: 1px solid #3f3f46;
@@ -2565,6 +2976,7 @@ body {
 .site-footer {
   border-top: 1px solid var(--hairline);
   padding: 20px 0;
+  padding-bottom: calc(20px + env(safe-area-inset-bottom));
   margin-top: auto;
 }
 

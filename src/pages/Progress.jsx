@@ -31,11 +31,15 @@ export default function Progress({ progress, onResetProgress, onNavigate, lesson
     {
       ...pp.milestones[2],
       metric:
-        progress.simulatorDone.includes('fraud') || progress.simulatorDone.includes('sos')
+        progress.simulatorDone.includes('fraud') ||
+        progress.simulatorDone.includes('sos') ||
+        progress.simulatorDone.includes('linkclicked')
           ? '1 / 1'
           : '0 / 1',
       unlocked:
-        progress.simulatorDone.includes('fraud') || progress.simulatorDone.includes('sos'),
+        progress.simulatorDone.includes('fraud') ||
+        progress.simulatorDone.includes('sos') ||
+        progress.simulatorDone.includes('linkclicked'),
     },
     {
       ...pp.milestones[3],

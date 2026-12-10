@@ -4,8 +4,17 @@ import ReadAloud from '../components/ReadAloud';
 import ProgressBar from '../components/ProgressBar';
 import Icon from '../components/Icon';
 import SignatureUnderline from '../components/SignatureUnderline';
+import PhoneTypePicker from '../components/PhoneTypePicker';
 
-export default function Home({ progress, onNavigate, lessons, lang, t }) {
+export default function Home({
+  progress,
+  onNavigate,
+  lessons,
+  lang,
+  phoneType,
+  onSelectPhone,
+  t,
+}) {
   const [showDemoGuide, setShowDemoGuide] = useState(true);
   const h = t.home;
 
@@ -17,6 +26,8 @@ export default function Home({ progress, onNavigate, lessons, lang, t }) {
             src="/hero-scene.jpg"
             alt={h.heroAlt}
             className="hero-split__img"
+            loading="eager"
+            decoding="async"
             onError={(e) => {
               e.currentTarget.style.display = 'none';
             }}
@@ -81,6 +92,13 @@ export default function Home({ progress, onNavigate, lessons, lang, t }) {
       <ReadAloud text={h.voiceSpeech} title={h.voiceTitle} lang={lang} t={t} />
 
       <ProgressBar progress={progress} totalLessons={lessons.length} t={t} />
+
+      <PhoneTypePicker
+        phoneType={phoneType}
+        onSelectPhone={onSelectPhone}
+        t={t}
+        variant="inline"
+      />
 
       <section aria-labelledby="modules-heading">
         <div className="section-header">

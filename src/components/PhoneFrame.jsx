@@ -18,6 +18,7 @@ const HOME_APPS = [
   { id: 'playstore', code: '06', icon: 'download', cls: 'store' },
   { id: 'sos', code: '07', icon: 'bell-ring', cls: 'sos' },
   { id: 'medical', code: '08', icon: 'heart-pulse', cls: 'medical' },
+  { id: 'linkclicked', code: '09', icon: 'alert-triangle', cls: 'fraud' },
 ];
 
 export default function PhoneFrame({
@@ -25,9 +26,11 @@ export default function PhoneFrame({
   onSelectMode,
   onCompleteTask,
   completedSimTasks = [],
+  platform = 'unsure',
   t,
 }) {
   const p = t.phone;
+  const isIOS = platform === 'ios';
 
   // Calling state
   const [dialedNumber, setDialedNumber] = useState('');
@@ -52,7 +55,11 @@ export default function PhoneFrame({
   // Fraud simulator state
   const [fraudChoice, setFraudChoice] = useState(null);
 
+  // After-click recovery simulator state
+  const [linkScenarioId, setLinkScenarioId] = useState(null);
+
   // Settings simulator state
+  const [settingsSearch, setSettingsSearch] = useState('');
   const [wifiOn, setWifiOn] = useState(true);
   const [mobileDataOn, setMobileDataOn] = useState(true);
   const [lockPinDraft, setLockPinDraft] = useState('');
@@ -284,11 +291,44 @@ export default function PhoneFrame({
     ...sentMessages,
   ];
 
+  const screenTitle =
+    activeMode === 'playstore' && isIOS
+      ? p.appStoreTitle
+      : p.titles[activeMode] || p.titles.home;
+
+  // Settings live search matching (supports English + localized labels)
+  const sq = settingsSearch.trim().toLowerCase();
+  const showWifiSetting =
+    !sq || 'wi-fi wifi network internet connections'.includes(sq) || sq.includes('wi');
+  const showMobileSetting =
+    !sq ||
+    'mobile data service cellular sim network'.includes(sq) ||
+    p.mobileDataLabel.toLowerCase().includes(sq);
+  const showPinSetting =
+    !sq ||
+    'pin lock passcode password face id security'.includes(sq) ||
+    p.screenLockTitle.toLowerCase().includes(sq);
+  const showUpdateSetting =
+    !sq ||
+    'software update system general version'.includes(sq) ||
+    p.updateTitle.toLowerCase().includes(sq);
+  const hasAnySettingsMatch =
+    showWifiSetting || showMobileSetting || showPinSetting || showUpdateSetting;
+
   return (
-    <div className="phone-bezel" aria-label={p.titles.home}>
+    <div
+      className={`phone-bezel ${isIOS ? 'phone-bezel--ios' : 'phone-bezel--android'}`}
+      aria-label={p.titles.home}
+    >
       <div className="phone-speaker-notch" aria-hidden="true">
-        <span className="phone-camera" />
-        <span className="phone-earpiece" />
+        {isIOS ? (
+          <span className="phone-island" />
+        ) : (
+          <>
+            <span className="phone-camera" />
+            <span className="phone-earpiece" />
+          </>
+        )}
       </div>
 
       <div className="phone-screen">
@@ -298,9 +338,7 @@ export default function PhoneFrame({
         </div>
 
         <div className="phone-app-header">
-          <span className="phone-app-header__title">
-            {p.titles[activeMode] || p.titles.home}
-          </span>
+          <span className="phone-app-header__title">{screenTitle}</span>
           {activeMode !== 'home' && completedSimTasks.includes(activeMode) && (
             <span className="phone-done-tag">
               <Icon name="check" size={14} />
@@ -312,21 +350,33 @@ export default function PhoneFrame({
         <div className="phone-viewport">
           {activeMode === 'home' && (
             <div className="phone-home-grid">
+              {!isIOS && (
+                <button
+                  type="button"
+                  className="phone-android-search"
+                  onClick={() => onSelectMode('settings')}
+                >
+                  <Icon name="settings" size={15} />
+                  <span>{p.androidSearchHint}</span>
+                </button>
+              )}
               <p className="phone-helper-text">{p.tapApp}</p>
               <div className="phone-app-tiles">
                 {HOME_APPS.map((app) => {
                   const isDone = completedSimTasks.includes(app.id);
+                  const tileTitle =
+                    app.id === 'playstore' && isIOS ? p.appStoreTitle : p.titles[app.id];
                   return (
                     <button
                       key={app.id}
                       type="button"
-                      className="phone-tile"
+                      className={`phone-tile ${isIOS ? 'phone-tile--ios' : ''}`}
                       onClick={() => onSelectMode(app.id)}
                     >
                       <span className={`phone-tile__icon phone-tile__icon--${app.cls}`}>
                         <Icon name={app.icon} size={18} />
                       </span>
-                      <span className="phone-tile__name">{p.titles[app.id]}</span>
+                      <span className="phone-tile__name">{tileTitle}</span>
                       <span className="phone-tile__status mono">
                         {isDone ? p.done : app.code}
                       </span>
@@ -698,91 +748,145 @@ export default function PhoneFrame({
           )}
 
           {activeMode === 'settings' && (
-            <div className="phone-settings">
-              <div className="phone-settings-group">
-                <div className="phone-settings-row">
-                  <div className="phone-settings-info">
-                    <Icon name="wifi" size={16} />
-                    <div>
-                      <div className="phone-settings-title">{p.wifiLabel}</div>
-                      <div className="phone-settings-sub mono">{p.wifiName}</div>
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    className={`phone-switch ${wifiOn ? 'is-on' : ''}`}
-                    onClick={() => setWifiOn((v) => !v)}
-                    aria-pressed={wifiOn}
-                  >
-                    {wifiOn ? p.on : p.off}
-                  </button>
-                </div>
-
-                <div className="phone-settings-row">
-                  <div className="phone-settings-info">
-                    <Icon name="signal" size={16} />
-                    <div>
-                      <div className="phone-settings-title">{p.mobileDataLabel}</div>
-                      <div className="phone-settings-sub mono">{p.mobileDataName}</div>
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    className={`phone-switch ${mobileDataOn ? 'is-on' : ''}`}
-                    onClick={() => setMobileDataOn((v) => !v)}
-                    aria-pressed={mobileDataOn}
-                  >
-                    {mobileDataOn ? p.on : p.off}
-                  </button>
-                </div>
-              </div>
-
-              <form className="phone-settings-box" onSubmit={handleSaveScreenPin}>
-                <div className="phone-settings-box__head">
-                  <Icon name="key" size={15} />
-                  <span>{p.screenLockTitle}</span>
-                  <span className={`phone-settings-state ${lockPinActive ? 'is-ok' : ''}`}>
-                    {lockPinActive ? p.screenLockSet : p.screenLockUnset}
-                  </span>
-                </div>
-                <div className="phone-settings-pin-row">
-                  <label htmlFor="sim-settings-pin" className="sr-only">
-                    {p.screenLockTitle}
-                  </label>
-                  <input
-                    id="sim-settings-pin"
-                    type="password"
-                    inputMode="numeric"
-                    maxLength={4}
-                    className="phone-chat-input mono"
-                    value={lockPinDraft}
-                    onChange={(e) => setLockPinDraft(e.target.value.replace(/\D/g, ''))}
-                    placeholder={p.pinPlaceholder}
-                  />
-                  <button type="submit" className="phone-action-btn phone-action-btn--call">
-                    {p.savePin}
-                  </button>
-                </div>
-              </form>
-
-              <div className="phone-settings-box">
-                <div className="phone-settings-box__head">
-                  <Icon name="refresh" size={15} />
-                  <span>{p.updateTitle}</span>
-                </div>
-                <div className="phone-settings-sub">
-                  {softwareUpdated ? p.updateDone : p.updateAvailable}
-                </div>
-                {!softwareUpdated && (
-                  <button
-                    type="button"
-                    className="phone-action-btn phone-action-btn--neutral"
-                    onClick={handleInstallUpdate}
-                  >
-                    {p.installUpdate}
-                  </button>
+            <div className={`phone-settings ${isIOS ? 'phone-settings--ios' : ''}`}>
+              <div className="phone-settings-search">
+                {isIOS && (
+                  <div className="phone-settings-search__hint">{p.iosSearchSwipeHint}</div>
                 )}
+                <label htmlFor="sim-settings-search" className="sr-only">
+                  {p.settingsSearchPlaceholder}
+                </label>
+                <input
+                  id="sim-settings-search"
+                  type="text"
+                  className="phone-chat-input"
+                  value={settingsSearch}
+                  onChange={(e) => setSettingsSearch(e.target.value)}
+                  placeholder={p.settingsSearchPlaceholder}
+                />
+                <div className="phone-blood-chips">
+                  {['Wi-Fi', 'PIN', 'Update'].map((word) => (
+                    <button
+                      key={word}
+                      type="button"
+                      className={`phone-blood-chip mono ${
+                        settingsSearch.toLowerCase() === word.toLowerCase() ? 'is-active' : ''
+                      }`}
+                      onClick={() =>
+                        setSettingsSearch((prev) =>
+                          prev.toLowerCase() === word.toLowerCase() ? '' : word
+                        )
+                      }
+                    >
+                      {word}
+                    </button>
+                  ))}
+                </div>
+                <div className="phone-settings-sub">{p.settingsSearchHint}</div>
               </div>
+
+              {!hasAnySettingsMatch && (
+                <div className="phone-inline-notice" role="status">
+                  {p.noSettingsMatch}
+                </div>
+              )}
+
+              {(showWifiSetting || showMobileSetting) && (
+                <div className="phone-settings-group">
+                  {showWifiSetting && (
+                    <div className="phone-settings-row">
+                      <div className="phone-settings-info">
+                        <Icon name="wifi" size={16} />
+                        <div>
+                          <div className="phone-settings-title">{p.wifiLabel}</div>
+                          <div className="phone-settings-sub mono">{p.wifiName}</div>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        className={`phone-switch ${wifiOn ? 'is-on' : ''}`}
+                        onClick={() => setWifiOn((v) => !v)}
+                        aria-pressed={wifiOn}
+                      >
+                        {wifiOn ? p.on : p.off}
+                      </button>
+                    </div>
+                  )}
+
+                  {showMobileSetting && (
+                    <div className="phone-settings-row">
+                      <div className="phone-settings-info">
+                        <Icon name="signal" size={16} />
+                        <div>
+                          <div className="phone-settings-title">
+                            {isIOS ? p.iosMobileService : p.mobileDataLabel}
+                          </div>
+                          <div className="phone-settings-sub mono">{p.mobileDataName}</div>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        className={`phone-switch ${mobileDataOn ? 'is-on' : ''}`}
+                        onClick={() => setMobileDataOn((v) => !v)}
+                        aria-pressed={mobileDataOn}
+                      >
+                        {mobileDataOn ? p.on : p.off}
+                      </button>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {showPinSetting && (
+                <form className="phone-settings-box" onSubmit={handleSaveScreenPin}>
+                  <div className="phone-settings-box__head">
+                    <Icon name="key" size={15} />
+                    <span>{isIOS ? p.iosPasscodeTitle : p.screenLockTitle}</span>
+                    <span className={`phone-settings-state ${lockPinActive ? 'is-ok' : ''}`}>
+                      {lockPinActive ? p.screenLockSet : p.screenLockUnset}
+                    </span>
+                  </div>
+                  <div className="phone-settings-pin-row">
+                    <label htmlFor="sim-settings-pin" className="sr-only">
+                      {isIOS ? p.iosPasscodeTitle : p.screenLockTitle}
+                    </label>
+                    <input
+                      id="sim-settings-pin"
+                      type="password"
+                      inputMode="numeric"
+                      maxLength={4}
+                      className="phone-chat-input mono"
+                      value={lockPinDraft}
+                      onChange={(e) => setLockPinDraft(e.target.value.replace(/\D/g, ''))}
+                      placeholder={p.pinPlaceholder}
+                    />
+                    <button type="submit" className="phone-action-btn phone-action-btn--call">
+                      {p.savePin}
+                    </button>
+                  </div>
+                </form>
+              )}
+
+              {showUpdateSetting && (
+                <div className="phone-settings-box">
+                  <div className="phone-settings-box__head">
+                    <Icon name="refresh" size={15} />
+                    <span>{isIOS ? p.iosUpdateTitle : p.updateTitle}</span>
+                  </div>
+                  <div className="phone-settings-sub">
+                    {softwareUpdated ? p.updateDone : p.updateAvailable}
+                  </div>
+                  {!softwareUpdated && (
+                    <button
+                      type="button"
+                      className="phone-action-btn phone-action-btn--neutral"
+                      onClick={handleInstallUpdate}
+                    >
+                      {p.installUpdate}
+                    </button>
+                  )}
+                </div>
+              )}
 
               {settingsWarn && (
                 <div className="phone-inline-error" role="alert">
@@ -840,7 +944,9 @@ export default function PhoneFrame({
                   }}
                 >
                   <Icon name={officialInstalled ? 'check' : 'download'} size={15} />
-                  <span>{officialInstalled ? p.installedOpen : p.install}</span>
+                  <span>
+                    {officialInstalled ? p.installedOpen : isIOS ? p.getBtn : p.install}
+                  </span>
                 </button>
               </div>
 
@@ -861,7 +967,7 @@ export default function PhoneFrame({
                     setStoreNotice({ type: 'warn', text: p.playStoreWarnNotice });
                   }}
                 >
-                  {p.install}
+                  {isIOS ? p.getBtn : p.install}
                 </button>
               </div>
 
@@ -1148,27 +1254,93 @@ export default function PhoneFrame({
               )}
             </div>
           )}
+
+          {activeMode === 'linkclicked' && (
+            <div className="phone-recovery">
+              {!linkScenarioId ? (
+                <div className="phone-recovery-choices">
+                  <p className="phone-helper-text">{p.whatDidYouDo}</p>
+                  {p.linkScenarios.map((scenario) => (
+                    <button
+                      key={scenario.id}
+                      type="button"
+                      className="phone-recovery-btn"
+                      onClick={() => {
+                        setLinkScenarioId(scenario.id);
+                        onCompleteTask?.('linkclicked');
+                      }}
+                    >
+                      <Icon name="alert-triangle" size={16} />
+                      <span>{scenario.label}</span>
+                    </button>
+                  ))}
+                </div>
+              ) : (
+                (() => {
+                  const chosen =
+                    p.linkScenarios.find((s) => s.id === linkScenarioId) || p.linkScenarios[0];
+                  return (
+                    <div className="phone-recovery-plan" role="status">
+                      <div className="phone-recovery-plan__title">{chosen.label}</div>
+                      <div className="phone-recovery-plan__summary">{chosen.summary}</div>
+                      <ol className="phone-recovery-plan__list">
+                        {chosen.actions.map((stepText) => (
+                          <li key={stepText}>{stepText}</li>
+                        ))}
+                      </ol>
+
+                      <a href="tel:1930" className="phone-action-btn phone-action-btn--unsafe">
+                        <Icon name="phone" size={16} />
+                        <span>{t.recovery.call1930}</span>
+                      </a>
+
+                      <a
+                        href="https://cybercrime.gov.in"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="phone-action-btn phone-action-btn--neutral"
+                      >
+                        <Icon name="globe" size={16} />
+                        <span>{t.recovery.visitCybercrime}</span>
+                      </a>
+
+                      <button
+                        type="button"
+                        className="phone-action-btn phone-action-btn--neutral"
+                        onClick={() => setLinkScenarioId(null)}
+                      >
+                        {p.tryAnotherScenario}
+                      </button>
+                    </div>
+                  );
+                })()
+              )}
+            </div>
+          )}
         </div>
 
-        <div className="phone-navbar">
-          <button
-            type="button"
-            className="phone-nav-btn"
-            onClick={handleBack}
-            aria-label={p.back}
-          >
-            <Icon name="arrow-left" size={15} />
-            <span>{p.back}</span>
-          </button>
-          <button
-            type="button"
-            className="phone-nav-btn"
-            onClick={() => onSelectMode('home')}
-            aria-label={p.home}
-          >
-            <Icon name="home" size={15} />
-            <span>{p.home}</span>
-          </button>
+        <div className={`phone-navbar ${isIOS ? 'phone-navbar--ios' : ''}`}>
+          <div className="phone-navbar__row">
+            <button
+              type="button"
+              className="phone-nav-btn"
+              onClick={handleBack}
+              aria-label={p.back}
+            >
+              <Icon name="arrow-left" size={15} />
+              <span>{p.back}</span>
+            </button>
+            <button
+              type="button"
+              className="phone-nav-btn"
+              onClick={() => onSelectMode('home')}
+              aria-label={p.home}
+            >
+              <Icon name="home" size={15} />
+              <span>{p.home}</span>
+            </button>
+          </div>
+          {isIOS && <div className="phone-home-indicator" aria-hidden="true" />}
         </div>
       </div>
     </div>

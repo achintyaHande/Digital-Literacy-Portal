@@ -23,6 +23,10 @@ export const UI_TEXT = {
       brand: 'SeniorConnect — Practice Smartphone and Payment Portal',
       meta: 'Interface unslopped with unslop by @heydamir (CC BY 4.0)',
     },
+    offline: {
+      banner: 'Offline mode: saved lessons, simulator, and quizzes still work without internet.',
+      loadingPage: 'Opening page...',
+    },
     home: {
       heroAlt:
         'Morning veranda table with brass reading glasses, an open passbook notebook, and a cup of chai',
@@ -39,7 +43,7 @@ export const UI_TEXT = {
       voiceTitle: 'Voice introduction',
       voiceSpeech:
         'SeniorConnect is a safe practice portal for older adults. Learn how to place phone calls, send family messages, pay by UPI, spot OTP scams, adjust phone settings, use the Play Store, trigger Emergency SOS, and save medical details on your lock screen.',
-      curriculumTitle: 'Eight core skills',
+      curriculumTitle: 'Nine core skills',
       curriculumSubtitle:
         'Each module includes a step-by-step guide, simulated phone task, and short quiz.',
       doneSuffix: 'done',
@@ -99,6 +103,8 @@ export const UI_TEXT = {
       paused: 'Playback paused. Select Resume to continue',
       idle: 'Listen to the guide instead of reading',
       playbackError: 'Audio playback could not start on this device',
+      noMatchingVoice:
+        'No voice for this language is installed on this device. Your phone may use a fallback voice, or you can read the large steps below.',
       readAloud: 'Read aloud',
       resume: 'Resume',
       pause: 'Pause',
@@ -122,12 +128,35 @@ export const UI_TEXT = {
       completed: 'Completed',
       inProgress: 'In progress',
       listenPrefix: 'Listen to',
+      listenStep: 'Listen',
+      stopStep: 'Stop',
       ruleTitle: 'One rule to remember',
-      stepsTitle: 'Four steps to follow',
+      stepsTitle: 'Step-by-step guide',
       markDone: 'Mark lesson completed',
       markedDone: 'Lesson completed',
       practiceInSim: 'Practice in simulator',
       takeQuiz: 'Take quiz',
+      looksDifferentBtn: 'My screen looks different',
+      hideHelpBtn: 'Hide screen help',
+      differentHelpTitle: 'Every phone looks slightly different—here is how to find it',
+      differentHelpTips: [
+        'Look for the gear icon for Settings. Its color or shape may differ on Samsung, Redmi, Vivo, Pixel, or iPhone.',
+        'Open Settings, tap the Search bar at the top (or swipe down inside Settings on iPhone), and type the word you need such as Wi-Fi, PIN, or Update.',
+        'If a menu has a different label, ask a trusted family member or helper to show you once—the safety rule stays the same.',
+      ],
+    },
+    phonePicker: {
+      title: 'Which phone do you have?',
+      subtitle:
+        'We tailor Settings, App Store, and calling steps to match your screen. You can change this anytime.',
+      android: 'Android',
+      androidHint: 'Samsung, Redmi, Vivo, Pixel, OnePlus',
+      ios: 'iPhone',
+      iosHint: 'Apple iOS',
+      unsure: 'Not sure',
+      unsureHint: 'Show universal steps',
+      headerPrefix: 'Phone',
+      changeLabel: 'Change phone type',
     },
     simulatorPage: {
       eyebrowLeft: 'Safe practice handset',
@@ -162,7 +191,7 @@ export const UI_TEXT = {
       nextQuestion: 'Next question',
       finishSave: 'Finish and save score',
       completedTitle: 'Quiz completed',
-      perfectSummary: 'All four answers were correct. Your score is saved in localStorage.',
+      perfectSummary: 'Every answer was correct. Your score is saved in localStorage.',
       normalSummary:
         'Your score is saved in localStorage. You can review the lesson or try again anytime.',
       viewProgress: 'View progress',
@@ -179,7 +208,7 @@ export const UI_TEXT = {
         { title: 'First lesson read', detail: 'Complete one guide' },
         { title: 'First phone task', detail: 'Finish one simulator task' },
         { title: 'Scam & SOS ready', detail: 'Practice Scam shield or Emergency SOS' },
-        { title: 'Full curriculum', detail: 'Finish all eight modules' },
+        { title: 'Full curriculum', detail: 'Finish all nine modules' },
       ],
       breakdownTitle: 'Module breakdown',
       colModule: 'Module',
@@ -237,6 +266,13 @@ export const UI_TEXT = {
       confirmClear: 'Confirm clear',
       cancel: 'Cancel',
     },
+    recovery: {
+      bannerTitle: 'Need urgent fraud help right now?',
+      bannerSubtitle:
+        'Use official government channels only. Never pay anyone who offers to recover money for a fee.',
+      call1930: 'Call 1930',
+      visitCybercrime: 'Open cybercrime.gov.in',
+    },
     phone: {
       titles: {
         home: 'Practice phone',
@@ -248,6 +284,7 @@ export const UI_TEXT = {
         playstore: 'Play Store',
         sos: 'Emergency SOS',
         medical: 'Medical ID',
+        linkclicked: 'Clicked a link?',
       },
       practiced: 'Practiced',
       done: 'Done',
@@ -360,6 +397,60 @@ export const UI_TEXT = {
       accessibleNotice: 'Accessible to doctors or helpers without entering your screen PIN.',
       lockedHiddenWarning:
         'Medical ID is hidden because Show when locked is Off. Return to Edit details and turn the switch On.',
+      appStoreTitle: 'App Store',
+      getBtn: 'Get',
+      settingsSearchPlaceholder: 'Search Settings (Wi-Fi, PIN, Update)',
+      settingsSearchHint: 'Tip: type what you need—works on all phones',
+      iosMobileService: 'Mobile Service',
+      iosPasscodeTitle: 'Face ID & Passcode',
+      iosUpdateTitle: 'General · Software Update',
+      iosSearchSwipeHint: 'Settings · Search bar',
+      androidSearchHint: 'Search apps & settings',
+      noSettingsMatch: 'No matching setting. Try typing Wi-Fi, PIN, or Update.',
+      whatDidYouDo: 'What did you do?',
+      tryAnotherScenario: 'Check another situation',
+      linkScenarios: [
+        {
+          id: 'opened',
+          label: 'I only opened the link and entered nothing',
+          summary: 'Good news—closing it early stops most link scams.',
+          actions: [
+            'Close the browser tab or app immediately and enter nothing more.',
+            'Block and delete the SMS or WhatsApp message.',
+            'Take a screenshot first if you want a family member to check it.',
+          ],
+        },
+        {
+          id: 'shared',
+          label: 'I shared bank/UPI details or an OTP',
+          summary: 'Act quickly—the first hour matters most.',
+          actions: [
+            'Call your bank official helpline immediately to block your card or UPI.',
+            'Report on helpline 1930 or cybercrime.gov.in as quickly as possible.',
+            'Keep screenshots of messages and transaction IDs, and tell a family member.',
+          ],
+        },
+        {
+          id: 'installed',
+          label: 'An app installed from the link',
+          summary: 'Remove the unknown app before changing passwords.',
+          actions: [
+            'Turn off Wi-Fi and Mobile data on the phone.',
+            'Uninstall the unknown app right away.',
+            'Change banking and email passwords from another trusted device, and call 1930 if money moved.',
+          ],
+        },
+        {
+          id: 'recoveryFee',
+          label: 'Someone asked for a fee to recover lost money',
+          summary: 'Stop immediately—this is a second scam.',
+          actions: [
+            'Never pay anyone who offers to recover lost money for a fee.',
+            'Block that caller or message sender right away.',
+            'Report only through your bank and official 1930 or cybercrime.gov.in channels.',
+          ],
+        },
+      ],
     },
   },
   kn: {
@@ -380,6 +471,10 @@ export const UI_TEXT = {
       brand: 'SeniorConnect — ಸ್ಮಾರ್ಟ್‌ಫೋನ್ ಮತ್ತು ಪಾವತಿ ಅಭ್ಯಾಸ ತಾಣ',
       meta: 'Interface unslopped with unslop by @heydamir (CC BY 4.0)',
     },
+    offline: {
+      banner: 'ಆಫ್‌ಲೈನ್ ಮೋಡ್: ಉಳಿಸಿದ ಪಾಠಗಳು, ಸಿಮ್ಯುಲೇಟರ್ ಮತ್ತು ರಸಪ್ರಶ್ನೆಗಳು ಇಂಟರ್ನೆಟ್ ಇಲ್ಲದೆಯೂ ಕೆಲಸ ಮಾಡುತ್ತವೆ.',
+      loadingPage: 'ಪುಟ ತೆರೆಯಲಾಗುತ್ತಿದೆ...',
+    },
     home: {
       heroAlt: 'ಬೆಳಗಿನ ಬೆಳಕಿನಲ್ಲಿ ಮೇಜಿನ ಮೇಲೆ ಕನ್ನಡಕ, ಪಾಸ್‌ಬುಕ್ ಮತ್ತು ಚಹಾ ಕಪ್',
       heroTitle: 'ನಿಜವಾದ ಹಣ ಬಳಸುವ ಮೊದಲು ಫೋನ್ ಕರೆ, ಸಂದೇಶ ಮತ್ತು ಯುಪಿಐ ಪಾವತಿ ಅಭ್ಯಾಸ ಮಾಡಿ',
@@ -394,7 +489,7 @@ export const UI_TEXT = {
       voiceTitle: 'ಧ್ವನಿ ಪರಿಚಯ',
       voiceSpeech:
         'SeniorConnect ಹಿರಿಯರಿಗಾಗಿ ಸುರಕ್ಷಿತ ಅಭ್ಯಾಸ ತಾಣವಾಗಿದೆ. ಇಲ್ಲಿ ನೀವು ಫೋನ್ ಕರೆ, ಸಂದೇಶ, ಯುಪಿಐ ಪಾವತಿ, ವಂಚನೆ ತಡೆ, ಸೆಟ್ಟಿಂಗ್ಸ್, ಪ್ಲೇ ಸ್ಟೋರ್, ತುರ್ತು ಎಸ್‌ಒಎಸ್ ಮತ್ತು ವೈದ್ಯಕೀಯ ವಿವರಗಳನ್ನು ಕಲಿಯಬಹುದು.',
-      curriculumTitle: 'ಎಂಟು ಪ್ರಮುಖ ಕೌಶಲ್ಯಗಳು',
+      curriculumTitle: 'ಒಂಬತ್ತು ಪ್ರಮುಖ ಕೌಶಲ್ಯಗಳು',
       curriculumSubtitle: 'ಪ್ರತಿ ವಿಷಯದಲ್ಲಿ ಹಂತ-ಹಂತದ ಮಾರ್ಗದರ್ಶಿ, ಫೋನ್ ಅಭ್ಯಾಸ ಮತ್ತು ರಸಪ್ರಶ್ನೆ ಇರುತ್ತದೆ.',
       doneSuffix: 'ಪೂರ್ಣ',
       readLesson: 'ಪಾಠ ಓದಿ',
@@ -453,6 +548,8 @@ export const UI_TEXT = {
       paused: 'ವಿರಾಮಗೊಳಿಸಲಾಗಿದೆ. ಮುಂದುವರಿಸಲು ಮತ್ತೆ ಆರಂಭಿಸಿ ಒತ್ತಿರಿ',
       idle: 'ಓದುವ ಬದಲು ಮಾರ್ಗದರ್ಶಿಯನ್ನು ಕೇಳಿ',
       playbackError: 'ಈ ಸಾಧನದಲ್ಲಿ ಧ್ವನಿ ಆರಂಭಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ',
+      noMatchingVoice:
+        'ಈ ಸಾಧನದಲ್ಲಿ ಕನ್ನಡ ಧ್ವನಿ ಲಭ್ಯವಿಲ್ಲ. ಪರ್ಯಾಯ ಧ್ವನಿ ಬಳಸಲಾಗಬಹುದು ಅಥವಾ ಕೆಳಗಿನ ದೊಡ್ಡ ಅಕ್ಷರದ ಹಂತಗಳನ್ನು ಓದಿ.',
       readAloud: 'ಗಟ್ಟಿಯಾಗಿ ಓದಿ',
       resume: 'ಮುಂದುವರಿಸಿ',
       pause: 'ನಿಲ್ಲಿಸಿ',
@@ -476,12 +573,35 @@ export const UI_TEXT = {
       completed: 'ಪೂರ್ಣಗೊಂಡಿದೆ',
       inProgress: 'ಪ್ರಗತಿಯಲ್ಲಿದೆ',
       listenPrefix: 'ಕೇಳಿ:',
+      listenStep: 'ಕೇಳಿ',
+      stopStep: 'ನಿಲ್ಲಿಸಿ',
       ruleTitle: 'ನೆನಪಿಡಬೇಕಾದ ಮುಖ್ಯ ನಿಯಮ',
-      stepsTitle: 'ಅನುಸರಿಸಬೇಕಾದ ನಾಲ್ಕು ಹಂತಗಳು',
+      stepsTitle: 'ಹಂತ-ಹಂತದ ಮಾರ್ಗದರ್ಶಿ',
       markDone: 'ಪಾಠ ಪೂರ್ಣವೆಂದು ಗುರುತಿಸಿ',
       markedDone: 'ಪಾಠ ಪೂರ್ಣಗೊಂಡಿದೆ',
       practiceInSim: 'ಸಿಮ್ಯುಲೇಟರ್‌ನಲ್ಲಿ ಅಭ್ಯಾಸ ಮಾಡಿ',
       takeQuiz: 'ರಸಪ್ರಶ್ನೆ ತೆಗೆದುಕೊಳ್ಳಿ',
+      looksDifferentBtn: 'ನನ್ನ ಪರದೆ ಬೇರೆ ರೀತಿ ಕಾಣುತ್ತಿದೆ',
+      hideHelpBtn: 'ಸಹಾಯ ಮರೆಮಾಡಿ',
+      differentHelpTitle: 'ಪ್ರತಿ ಫೋನ್ ಸ್ವಲ್ಪ ಭಿನ್ನವಾಗಿ ಕಾಣುತ್ತದೆ—ಹುಡುಕುವ ಸರಳ ವಿಧಾನ',
+      differentHelpTips: [
+        'Settings ಗಾಗಿ ಗೇರ್ (ಚಕ್ರ) ಐಕಾನ್ ಹುಡುಕಿ. Samsung, Redmi, Vivo ಅಥವಾ iPhone ನಲ್ಲಿ ಬಣ್ಣ ಸ್ವಲ್ಪ ಬೇರೆ ಇರಬಹುದು.',
+        'Settings ತೆರೆದು ಮೇಲಿನ Search ಪಟ್ಟಿಯಲ್ಲಿ (ಅಥವಾ iPhone ನಲ್ಲಿ ಕೆಳಗೆ ಸ್ವೈಪ್ ಮಾಡಿ) Wi-Fi, PIN ಅಥವಾ Update ಎಂದು ಟೈಪ್ ಮಾಡಿ.',
+        'ಮೆನು ಹೆಸರು ಬೇರೆಯಾಗಿದ್ದರೆ ಮನೆಯವರ ಸಹಾಯ ಪಡೆಯಿರಿ—ಆದರೆ ಸುರಕ್ಷತಾ ನಿಯಮ ಒಂದೇ ಇರುತ್ತದೆ.',
+      ],
+    },
+    phonePicker: {
+      title: 'ನಿಮ್ಮ ಬಳಿ ಯಾವ ಫೋನ್ ಇದೆ?',
+      subtitle:
+        'ನಿಮ್ಮ ಪರದೆಗೆ ಹೊಂದುವಂತೆ Settings, App Store ಮತ್ತು ಕರೆ ಹಂತಗಳನ್ನು ತೋರಿಸುತ್ತೇವೆ. ಯಾವಾಗ ಬೇಕಾದರೂ ಬದಲಾಯಿಸಬಹುದು.',
+      android: 'Android',
+      androidHint: 'Samsung, Redmi, Vivo, Pixel, OnePlus',
+      ios: 'iPhone',
+      iosHint: 'Apple iOS',
+      unsure: 'ಗೊತ್ತಿಲ್ಲ',
+      unsureHint: 'ಸಾಮಾನ್ಯ ಹಂತಗಳನ್ನು ತೋರಿಸಿ',
+      headerPrefix: 'ಫೋನ್',
+      changeLabel: 'ಫೋನ್ ಪ್ರಕಾರ ಬದಲಾಯಿಸಿ',
     },
     simulatorPage: {
       eyebrowLeft: 'ಸುರಕ್ಷಿತ ಅಭ್ಯಾಸ ಫೋನ್',
@@ -516,7 +636,7 @@ export const UI_TEXT = {
       nextQuestion: 'ಮುಂದಿನ ಪ್ರಶ್ನೆ',
       finishSave: 'ಮುಗಿಸಿ ಅಂಕ ಉಳಿಸಿ',
       completedTitle: 'ರಸಪ್ರಶ್ನೆ ಪೂರ್ಣಗೊಂಡಿದೆ',
-      perfectSummary: 'ನಾಲ್ಕು ಉತ್ತರಗಳೂ ಸರಿಯಾಗಿವೆ. ನಿಮ್ಮ ಅಂಕ localStorage ನಲ್ಲಿ ಉಳಿಸಲಾಗಿದೆ.',
+      perfectSummary: 'ಎಲ್ಲಾ ಉತ್ತರಗಳೂ ಸರಿಯಾಗಿವೆ. ನಿಮ್ಮ ಅಂಕ localStorage ನಲ್ಲಿ ಉಳಿಸಲಾಗಿದೆ.',
       normalSummary: 'ನಿಮ್ಮ ಅಂಕ ಉಳಿಸಲಾಗಿದೆ. ನೀವು ಯಾವಾಗ ಬೇಕಾದರೂ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಬಹುದು.',
       viewProgress: 'ಪ್ರಗತಿ ನೋಡಿ',
       retakeQuiz: 'ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ',
@@ -532,7 +652,7 @@ export const UI_TEXT = {
         { title: 'ಮೊದಲ ಪಾಠ ಓದಿದ್ದು', detail: 'ಒಂದು ಪಾಠ ಪೂರ್ಣಗೊಳಿಸಿ' },
         { title: 'ಮೊದಲ ಫೋನ್ ಅಭ್ಯಾಸ', detail: 'ಒಂದು ಸಿಮ್ಯುಲೇಟರ್ ಕಾರ್ಯ ಮುಗಿಸಿ' },
         { title: 'ವಂಚನೆ ಮತ್ತು SOS ತಯಾರಿ', detail: 'Scam shield ಅಥವಾ Emergency SOS ಅಭ್ಯಾಸ ಮಾಡಿ' },
-        { title: 'ಪೂರ್ಣ ಪಠ್ಯಕ್ರಮ', detail: 'ಎಲ್ಲಾ ಎಂಟು ಘಟಕಗಳನ್ನು ಮುಗಿಸಿ' },
+        { title: 'ಪೂರ್ಣ ಪಠ್ಯಕ್ರಮ', detail: 'ಎಲ್ಲಾ ಒಂಬತ್ತು ಘಟಕಗಳನ್ನು ಮುಗಿಸಿ' },
       ],
       breakdownTitle: 'ಘಟಕವಾರು ವಿವರ',
       colModule: 'ವಿಷಯ',
@@ -590,6 +710,13 @@ export const UI_TEXT = {
       confirmClear: 'ಖಚಿತವಾಗಿ ಅಳಿಸಿ',
       cancel: 'ರದ್ದುಮಾಡಿ',
     },
+    recovery: {
+      bannerTitle: 'ಈಗಲೇ ತುರ್ತು ವಂಚನೆ ಸಹಾಯ ಬೇಕೇ?',
+      bannerSubtitle:
+        'ಅಧಿಕೃತ ಸರ್ಕಾರಿ ಮಾರ್ಗಗಳನ್ನು ಮಾತ್ರ ಬಳಸಿ. ಹಣ ಮರಳಿ ತರಲು ಶುಲ್ಕ ಕೇಳುವವರಿಗೆ ಎಂದಿಗೂ ಹಣ ಕೊಡಬೇಡಿ.',
+      call1930: '1930 ಗೆ ಕರೆ ಮಾಡಿ',
+      visitCybercrime: 'cybercrime.gov.in ತೆರೆಯಿರಿ',
+    },
     phone: {
       titles: {
         home: 'ಅಭ್ಯಾಸ ಫೋನ್',
@@ -601,6 +728,7 @@ export const UI_TEXT = {
         playstore: 'ಪ್ಲೇ ಸ್ಟೋರ್',
         sos: 'ತುರ್ತು SOS',
         medical: 'ವೈದ್ಯಕೀಯ ಐಡಿ',
+        linkclicked: 'ಲಿಂಕ್ ಒತ್ತಿದರೆ?',
       },
       practiced: 'ಅಭ್ಯಾಸವಾಗಿದೆ',
       done: 'ಪೂರ್ಣ',
@@ -707,6 +835,60 @@ export const UI_TEXT = {
       accessibleNotice: 'ಪಿನ್ ಇಲ್ಲದೆ ವೈದ್ಯರು ಅಥವಾ ಸಹಾಯಕರು ಈ ವಿವರವನ್ನು ನೋಡಬಹುದು.',
       lockedHiddenWarning:
         'ವೈದ್ಯಕೀಯ ವಿವರ ಮರೆಯಾಗಿದೆ ಏಕೆಂದರೆ ಲಾಕ್ ಸ್ಕ್ರೀನ್‌ನಲ್ಲಿ ತೋರಿಸಿ ಆಯ್ಕೆ ಆಫ್ ಆಗಿದೆ. ವಿವರ ಸೇರಿಸಿ ಟ್ಯಾಬ್‌ನಲ್ಲಿ ಆನ್ ಮಾಡಿ.',
+      appStoreTitle: 'App Store',
+      getBtn: 'Get',
+      settingsSearchPlaceholder: 'Settings ಹುಡುಕಿ (Wi-Fi, PIN, Update)',
+      settingsSearchHint: 'ಸಲಹೆ: ಬೇಕಾದ ಪದ ಟೈಪ್ ಮಾಡಿ—ಎಲ್ಲಾ ಫೋನ್‌ಗಳಲ್ಲಿ ಕೆಲಸ ಮಾಡುತ್ತದೆ',
+      iosMobileService: 'Mobile Service',
+      iosPasscodeTitle: 'Face ID & Passcode',
+      iosUpdateTitle: 'General · Software Update',
+      iosSearchSwipeHint: 'Settings · ಹುಡುಕಾಟ ಪಟ್ಟಿ',
+      androidSearchHint: 'ಆ್ಯಪ್ ಮತ್ತು ಸೆಟ್ಟಿಂಗ್ಸ್ ಹುಡುಕಿ',
+      noSettingsMatch: 'ಹೊಂದುವ ಸೆಟ್ಟಿಂಗ್ ಸಿಗಲಿಲ್ಲ. Wi-Fi, PIN ಅಥವಾ Update ಟೈಪ್ ಮಾಡಿ.',
+      whatDidYouDo: 'ನೀವು ಏನು ಮಾಡಿದಿರಿ?',
+      tryAnotherScenario: 'ಬೇರೆ ಪರಿಸ್ಥಿತಿ ಪರಿಶೀಲಿಸಿ',
+      linkScenarios: [
+        {
+          id: 'opened',
+          label: 'ನಾನು ಕೇವಲ ಲಿಂಕ್ ತೆರೆದಿದ್ದೇನೆ, ಏನನ್ನೂ ಟೈಪ್ ಮಾಡಿಲ್ಲ',
+          summary: 'ಒಳ್ಳೆಯದು—ಬೇಗ ಮುಚ್ಚುವುದರಿಂದ ಬಹುತೇಕ ಅಪಾಯ ತಪ್ಪುತ್ತದೆ.',
+          actions: [
+            'ಬ್ರೌಸರ್ ಟ್ಯಾಬ್ ಅಥವಾ ಆ್ಯಪ್ ಅನ್ನು ತಕ್ಷಣ ಮುಚ್ಚಿ ಮತ್ತು ಏನನ್ನೂ ನಮೂದಿಸಬೇಡಿ.',
+            'ಆ SMS ಅಥವಾ WhatsApp ಸಂದೇಶವನ್ನು ಬ್ಲಾಕ್ ಮಾಡಿ ಅಳಿಸಿ.',
+            'ಅಗತ್ಯವಿದ್ದರೆ ಮನೆಯವರಿಗೆ ತೋರಿಸಲು ಸ್ಕ್ರೀನ್‌ಶಾಟ್ ಉಳಿಸಿ.',
+          ],
+        },
+        {
+          id: 'shared',
+          label: 'ನಾನು ಬ್ಯಾಂಕ್/UPI ವಿವರ ಅಥವಾ OTP ನೀಡಿದ್ದೇನೆ',
+          summary: 'ವೇಗವಾಗಿ ಕ್ರಮ ಕೈಗೊಳ್ಳಿ—ಮೊದಲ ಗಂಟೆ ಬಹಳ ಮುಖ್ಯ.',
+          actions: [
+            'ಕಾರ್ಡ್ ಅಥವಾ UPI ಬ್ಲಾಕ್ ಮಾಡಲು ತಕ್ಷಣ ನಿಮ್ಮ ಬ್ಯಾಂಕ್ ಅಧಿಕೃತ ಸಂಖ್ಯೆಗೆ ಕರೆ ಮಾಡಿ.',
+            'ಸಾಧ್ಯವಾದಷ್ಟು ಬೇಗ 1930 ಅಥವಾ cybercrime.gov.in ನಲ್ಲಿ ವರದಿ ಮಾಡಿ.',
+            'ಸಂದೇಶ ಮತ್ತು ವಹಿವಾಟಿನ ಸ್ಕ್ರೀನ್‌ಶಾಟ್ ಉಳಿಸಿ ಮನೆಯವರಿಗೆ ತಿಳಿಸಿ.',
+          ],
+        },
+        {
+          id: 'installed',
+          label: 'ಲಿಂಕ್‌ನಿಂದ ಒಂದು ಆ್ಯಪ್ ಇನ್‌ಸ್ಟಾಲ್ ಆಗಿದೆ',
+          summary: 'ಪಾಸ್‌ವರ್ಡ್ ಬದಲಾಯಿಸುವ ಮೊದಲು ಆ್ಯಪ್ ತೆಗೆದುಹಾಕಿ.',
+          actions: [
+            'ಫೋನ್‌ನಲ್ಲಿ Wi-Fi ಮತ್ತು ಮೊಬೈಲ್ ಡೇಟಾ ಆಫ್ ಮಾಡಿ.',
+            'ಅಪರಿಚಿತ ಆ್ಯಪ್ ಅನ್ನು ತಕ್ಷಣ Uninstall ಮಾಡಿ.',
+            'ಬೇರೆ ಸುರಕ್ಷಿತ ಫೋನ್‌ನಿಂದ ಬ್ಯಾಂಕ್ ಪಾಸ್‌ವರ್ಡ್ ಬದಲಾಯಿಸಿ ಮತ್ತು ಹಣ ಕಡಿತವಾಗಿದ್ದರೆ 1930 ಗೆ ಕರೆ ಮಾಡಿ.',
+          ],
+        },
+        {
+          id: 'recoveryFee',
+          label: 'ಹಣ ಮರಳಿ ತರಲು ಯಾರೋ ಶುಲ್ಕ ಕೇಳುತ್ತಿದ್ದಾರೆ',
+          summary: 'ತಕ್ಷಣ ನಿಲ್ಲಿಸಿ—ಇದು ಎರಡನೇ ವಂಚನೆ.',
+          actions: [
+            'ಹಣ ಮರಳಿ ತರಲು ಶುಲ್ಕ ಕೇಳುವವರಿಗೆ ಎಂದಿಗೂ ಹಣ ಕೊಡಬೇಡಿ.',
+            'ಆ ಕರೆಗಾರ ಅಥವಾ ಸಂದೇಶವನ್ನು ತಕ್ಷಣ ಬ್ಲಾಕ್ ಮಾಡಿ.',
+            'ಕೇವಲ ಬ್ಯಾಂಕ್ ಮತ್ತು ಅಧಿಕೃತ 1930 ಅಥವಾ cybercrime.gov.in ಮೂಲಕ ಮಾತ್ರ ವರದಿ ಮಾಡಿ.',
+          ],
+        },
+      ],
     },
   },
   hi: {
@@ -727,6 +909,10 @@ export const UI_TEXT = {
       brand: 'SeniorConnect — स्मार्टफोन और सुरक्षित भुगतान अभ्यास पोर्टल',
       meta: 'Interface unslopped with unslop by @heydamir (CC BY 4.0)',
     },
+    offline: {
+      banner: 'ऑफलाइन मोड: सहेजे गए पाठ, सिम्युलेटर और प्रश्नोत्तरी बिना इंटरनेट के भी काम करते हैं।',
+      loadingPage: 'पृष्ठ खुल रहा है...',
+    },
     home: {
       heroAlt: 'सुबह की रोशनी में मेज पर चश्मा, पासबुक और चाय का कप',
       heroTitle: 'असली पैसे इस्तेमाल करने से पहले कॉल, संदेश और यूपीआई भुगतान का अभ्यास करें',
@@ -741,7 +927,7 @@ export const UI_TEXT = {
       voiceTitle: 'आवाज परिचय',
       voiceSpeech:
         'SeniorConnect वरिष्ठ नागरिकों के लिए एक सुरक्षित अभ्यास पोर्टल है। यहां आप फोन कॉल, संदेश, यूपीआई भुगतान, धोखाधड़ी से बचाव, फोन सेटिंग्स, प्ले स्टोर, आपातकालीन एसओएस और लॉक स्क्रीन पर मेडिकल जानकारी जोड़ना सीख सकते हैं।',
-      curriculumTitle: 'आठ मुख्य कौशल',
+      curriculumTitle: 'नौ मुख्य कौशल',
       curriculumSubtitle: 'हर विषय में आसान चरण, अभ्यास फोन कार्य और छोटी प्रश्नोत्तरी है।',
       doneSuffix: 'पूर्ण',
       readLesson: 'पाठ पढ़ें',
@@ -800,6 +986,8 @@ export const UI_TEXT = {
       paused: 'रुका हुआ है। आगे सुनने के लिए फिर शुरू करें दबाएं',
       idle: 'पढ़ने के बजाय गाइड को सुनें',
       playbackError: 'इस डिवाइस पर आवाज शुरू नहीं हो सकी',
+      noMatchingVoice:
+        'इस डिवाइस पर इस भाषा की आवाज़ उपलब्ध नहीं है। वैकल्पिक आवाज़ का उपयोग हो सकता है या आप नीचे बड़े अक्षरों में चरण पढ़ सकते हैं।',
       readAloud: 'बोलकर सुनाएं',
       resume: 'फिर शुरू करें',
       pause: 'रोकें',
@@ -823,12 +1011,35 @@ export const UI_TEXT = {
       completed: 'पूर्ण',
       inProgress: 'जारी है',
       listenPrefix: 'सुनें:',
+      listenStep: 'सुनें',
+      stopStep: 'रोकें',
       ruleTitle: 'याद रखने योग्य मुख्य नियम',
-      stepsTitle: 'अपनाने के लिए चार चरण',
+      stepsTitle: 'चरण-दर-चरण मार्गदर्शिका',
       markDone: 'पाठ पूर्ण चिह्नित करें',
       markedDone: 'पाठ पूर्ण हुआ',
       practiceInSim: 'सिम्युलेटर में अभ्यास करें',
       takeQuiz: 'प्रश्नोत्तरी दें',
+      looksDifferentBtn: 'मेरी स्क्रीन अलग दिखती है',
+      hideHelpBtn: 'मदद छिपाएं',
+      differentHelpTitle: 'हर फोन थोड़ा अलग दिखता है—इसे ऐसे खोजें',
+      differentHelpTips: [
+        'Settings के लिए गियर (पहिया) आइकन देखें। Samsung, Redmi, Vivo, Pixel या iPhone में इसका रंग अलग हो सकता है।',
+        'Settings खोलें, ऊपर Search बार दबाएं (या iPhone में नीचे स्वाइप करें), और Wi-Fi, PIN या Update टाइप करें।',
+        'अगर नाम अलग दिखे तो परिवार के किसी सदस्य से एक बार पूछ लें—सुरक्षा नियम हमेशा वही रहते हैं।',
+      ],
+    },
+    phonePicker: {
+      title: 'आपके पास कौन सा फोन है?',
+      subtitle:
+        'हम आपकी स्क्रीन के अनुसार Settings, App Store और कॉलिंग के चरण दिखाते हैं। आप इसे कभी भी बदल सकते हैं।',
+      android: 'Android',
+      androidHint: 'Samsung, Redmi, Vivo, Pixel, OnePlus',
+      ios: 'iPhone',
+      iosHint: 'Apple iOS',
+      unsure: 'पता नहीं',
+      unsureHint: 'सामान्य चरण दिखाएं',
+      headerPrefix: 'फोन',
+      changeLabel: 'फोन का प्रकार बदलें',
     },
     simulatorPage: {
       eyebrowLeft: 'सुरक्षित अभ्यास फोन',
@@ -863,7 +1074,7 @@ export const UI_TEXT = {
       nextQuestion: 'अगला प्रश्न',
       finishSave: 'समाप्त करें और स्कोर सहेजें',
       completedTitle: 'प्रश्नोत्तरी पूरी हुई',
-      perfectSummary: 'सभी चार उत्तर सही हैं। आपका स्कोर localStorage में सहेज लिया गया है।',
+      perfectSummary: 'सभी उत्तर सही हैं। आपका स्कोर localStorage में सहेज लिया गया है।',
       normalSummary:
         'आपका स्कोर सहेज लिया गया है। आप कभी भी पाठ दोहरा सकते हैं या फिर से प्रयास कर सकते हैं।',
       viewProgress: 'प्रगति देखें',
@@ -880,7 +1091,7 @@ export const UI_TEXT = {
         { title: 'पहला पाठ पढ़ा', detail: 'एक गाइड पूरा करें' },
         { title: 'पहला फोन अभ्यास', detail: 'एक सिम्युलेटर कार्य पूरा करें' },
         { title: 'धोखाधड़ी व SOS तैयारी', detail: 'Scam shield या Emergency SOS का अभ्यास करें' },
-        { title: 'पूरा पाठ्यक्रम', detail: 'सभी आठ मॉड्यूल पूरे करें' },
+        { title: 'पूरा पाठ्यक्रम', detail: 'सभी नौ मॉड्यूल पूरे करें' },
       ],
       breakdownTitle: 'मॉड्यूल विवरण',
       colModule: 'विषय',
@@ -938,6 +1149,13 @@ export const UI_TEXT = {
       confirmClear: 'साफ करने की पुष्टि करें',
       cancel: 'रद्द करें',
     },
+    recovery: {
+      bannerTitle: 'क्या अभी तुरंत धोखाधड़ी सहायता चाहिए?',
+      bannerSubtitle:
+        'केवल आधिकारिक सरकारी माध्यम अपनाएं। पैसे वापस दिलाने के नाम पर शुल्क मांगने वाले को कभी पैसे न दें।',
+      call1930: '1930 पर कॉल करें',
+      visitCybercrime: 'cybercrime.gov.in खोलें',
+    },
     phone: {
       titles: {
         home: 'अभ्यास फोन',
@@ -949,6 +1167,7 @@ export const UI_TEXT = {
         playstore: 'प्ले स्टोर',
         sos: 'आपातकालीन SOS',
         medical: 'मेडिकल आईडी',
+        linkclicked: 'लिंक खुल गया?',
       },
       practiced: 'अभ्यास पूर्ण',
       done: 'पूर्ण',
@@ -1055,6 +1274,60 @@ export const UI_TEXT = {
       accessibleNotice: 'बिना पिन खोले डॉक्टर या मददगार इस जानकारी को पढ़ सकते हैं।',
       lockedHiddenWarning:
         'मेडिकल आईडी छिपी है क्योंकि लॉक स्क्रीन पर दिखाएं विकल्प बंद है। विवरण जोड़ें में जाकर इसे चालू करें।',
+      appStoreTitle: 'App Store',
+      getBtn: 'Get',
+      settingsSearchPlaceholder: 'Settings खोजें (Wi-Fi, PIN, Update)',
+      settingsSearchHint: 'सुझाव: जो चाहिए वह टाइप करें—सभी फोन पर काम करता है',
+      iosMobileService: 'Mobile Service',
+      iosPasscodeTitle: 'Face ID & Passcode',
+      iosUpdateTitle: 'General · Software Update',
+      iosSearchSwipeHint: 'Settings · खोज पट्टी',
+      androidSearchHint: 'ऐप और सेटिंग्स खोजें',
+      noSettingsMatch: 'कोई मिलान नहीं मिला। Wi-Fi, PIN या Update टाइप करें।',
+      whatDidYouDo: 'आपने क्या किया?',
+      tryAnotherScenario: 'दूसरी स्थिति जांचें',
+      linkScenarios: [
+        {
+          id: 'opened',
+          label: 'मैंने सिर्फ लिंक खोला और कुछ भी नहीं भरा',
+          summary: 'अच्छी बात है—तुरंत बंद करने से अधिकतर खतरा टल जाता है।',
+          actions: [
+            'ब्राउज़र टैब या ऐप तुरंत बंद करें और आगे कुछ न लिखें।',
+            'उस SMS या WhatsApp संदेश को ब्लॉक कर के हटा दें।',
+            'चाहें तो परिवार को दिखाने के लिए एक स्क्रीनशॉट रख लें।',
+          ],
+        },
+        {
+          id: 'shared',
+          label: 'मैंने बैंक/UPI विवरण या OTP साझा कर दिया',
+          summary: 'जल्दी कदम उठाएं—पहला एक घंटा सबसे महत्वपूर्ण है।',
+          actions: [
+            'कार्ड या UPI ब्लॉक करवाने के लिए तुरंत बैंक के आधिकारिक नंबर पर कॉल करें।',
+            'जितनी जल्दी हो सके 1930 या cybercrime.gov.in पर शिकायत दर्ज करें।',
+            'संदेश व लेनदेन के स्क्रीनशॉट संभालें और परिवार को बताएं।',
+          ],
+        },
+        {
+          id: 'installed',
+          label: 'लिंक से फोन में एक ऐप इंस्टॉल हो गया',
+          summary: 'पासवर्ड बदलने से पहले अनजान ऐप हटाएं।',
+          actions: [
+            'फोन का Wi-Fi और मोबाइल डेटा बंद करें।',
+            'अनजान ऐप को तुरंत Uninstall करें।',
+            'दूसरे साफ डिवाइस से बैंक व ईमेल पासवर्ड बदलें, और पैसे कटे हों तो 1930 पर कॉल करें।',
+          ],
+        },
+        {
+          id: 'recoveryFee',
+          label: 'कोई पैसे वापस दिलाने के लिए शुल्क मांग रहा है',
+          summary: 'तुरंत रुकें—यह दूसरी ठगी है।',
+          actions: [
+            'पैसे वापस दिलाने के नाम पर शुल्क मांगने वाले को कभी पैसे न दें।',
+            'उस कॉलर या नंबर को तुरंत ब्लॉक करें।',
+            'केवल अपने बैंक और आधिकारिक 1930 या cybercrime.gov.in से ही शिकायत करें।',
+          ],
+        },
+      ],
     },
   },
 };
